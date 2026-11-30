@@ -1,12 +1,18 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /source
 
-COPY CalculatorApp/CalculatorApp.csproj CalculatorApp/
-RUN dotnet restore CalculatorApp/CalculatorApp.csproj
-
-COPY CalculatorApp/ CalculatorApp/
-WORKDIR /source/CalculatorApp
-RUN dotnet publish CalculatorApp.csproj \
+COPY . .
+RUN set -eu; \
+    if [ -f CalculatorApp/CalculatorApp.csproj ]; then \
+        project_path=CalculatorApp/CalculatorApp.csproj; \
+    elif [ -f CalculatorApp.csproj ]; then \
+        project_path=CalculatorApp.csproj; \
+    else \
+        echo "CalculatorApp.csproj not found in the Docker build context." >&2; \
+        exit 1; \
+    fi; \
+    dotnet restore "$project_path"; \
+    dotnet publish "$project_path" \
     --configuration Release \
     --no-restore \
     --output /app/publish \
