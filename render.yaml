@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: calculator
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: HttpsRedirection__Enabled
+        value: "false"
